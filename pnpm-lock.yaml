@@ -11,6 +11,9 @@ importers:
       '@ai-sdk/anthropic':
         specifier: 4.0.112
         version: 4.0.112(zod@4.6.6)
+      '@ai-sdk/google':
+        specifier: 4.0.129
+        version: 4.0.129(zod@4.6.6)
       '@ai-sdk/openai':
         specifier: 4.0.126
         version: 4.0.126(zod@4.6.6)
@@ -25,7 +28,7 @@ importers:
         version: 2.7.0
       '@e2e-dev/web':
         specifier: 0.16.1
-        version: 0.16.1(@e2e-dev/core@0.24.0(ai@7.0.186(zod@4.6.6)))(e2e@0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6)))
+        version: 0.16.1(@e2e-dev/core@0.24.0(ai@7.0.186(zod@4.6.6)))(e2e@0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/google@4.0.129(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6)))
       '@openai/codex':
         specifier: 0.160.0
         version: 0.160.0
@@ -46,7 +49,7 @@ importers:
         version: 3.2.1
       e2e:
         specifier: 0.24.0
-        version: 0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6))
+        version: 0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/google@4.0.129(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6))
       ffmpeg-static:
         specifier: 5.3.0
         version: 5.3.0
@@ -92,6 +95,12 @@ packages:
 
   '@ai-sdk/gateway@4.0.159':
     resolution: {integrity: sha512-TDnLuDYTrEIGPBKSpxY0ZMXBu3VausRr4eEIx9sB70iqYJeNG2cmMaGsAJFWPF/uKyErCVbyjf/Ee+UURtFbbA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
+  '@ai-sdk/google@4.0.129':
+    resolution: {integrity: sha512-WtbWW4Gpe6yAVXycdpA6kLNJvNodacbJCr7kpJC40OmWoIQRF62N69gyRWoo0mVjtULnfZPcasf+N+84+7URXg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -1896,6 +1905,12 @@ snapshots:
       '@vercel/oidc': 3.2.0
       zod: 4.6.6
 
+  '@ai-sdk/google@4.0.129(zod@4.6.6)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.39
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.6)
+      zod: 4.6.6
+
   '@ai-sdk/openai@4.0.126(zod@4.6.6)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
@@ -2043,12 +2058,12 @@ snapshots:
     optionalDependencies:
       ai: 7.0.186(zod@4.6.6)
 
-  '@e2e-dev/web@0.16.1(@e2e-dev/core@0.24.0(ai@7.0.186(zod@4.6.6)))(e2e@0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6)))':
+  '@e2e-dev/web@0.16.1(@e2e-dev/core@0.24.0(ai@7.0.186(zod@4.6.6)))(e2e@0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/google@4.0.129(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6)))':
     dependencies:
       '@e2e-dev/core': 0.24.0(ai@7.0.186(zod@4.6.6))
       playwright-core: 1.65.1
     optionalDependencies:
-      e2e: 0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6))
+      e2e: 0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/google@4.0.129(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6))
 
   '@esbuild/aix-ppc64@0.23.1':
     optional: true
@@ -2713,7 +2728,7 @@ snapshots:
       tar: 7.5.22
       undici: 8.12.2
 
-  e2e@0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6)):
+  e2e@0.24.0(@ai-sdk/anthropic@4.0.112(zod@4.6.6))(@ai-sdk/google@4.0.129(zod@4.6.6))(@ai-sdk/openai@4.0.126(zod@4.6.6))(ai@7.0.186(zod@4.6.6)):
     dependencies:
       '@ai-sdk/provider': 4.0.39
       '@clack/prompts': 1.9.0
@@ -2733,6 +2748,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@ai-sdk/anthropic': 4.0.112(zod@4.6.6)
+      '@ai-sdk/google': 4.0.129(zod@4.6.6)
       '@ai-sdk/openai': 4.0.126(zod@4.6.6)
       ai: 7.0.186(zod@4.6.6)
 

@@ -5,8 +5,29 @@ export type MoEffort = (typeof MO_EFFORTS)[number];
 /** The first model of each list is the default. */
 export const CODEX_MODELS = ["gpt-6.1-sol", "gpt-6.1-terra"] as const;
 export const CLAUDE_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5"] as const;
+export const ANTIGRAVITY_MODELS = [
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
+  "gemini-4-carbon",
+  "gemini-4-argon",
+] as const;
+export const ANTIGRAVITY_AGENTS = [
+  "antigravity-playwright-mcp",
+  "antigravity-agent-browser",
+  "antigravity-e2e",
+] as const;
+export function isAntigravityAgent(
+  name?: string,
+): name is (typeof ANTIGRAVITY_AGENTS)[number] {
+  return ANTIGRAVITY_AGENTS.some((agent) => agent === name);
+}
+export type GeminiEnvironment = {
+  GEMINI_API_KEY: string;
+  GOOGLE_GEMINI_BASE_URL?: string;
+};
 export type CodexModel = (typeof CODEX_MODELS)[number];
 export type ClaudeModel = (typeof CLAUDE_MODELS)[number];
+export type AntigravityModel = (typeof ANTIGRAVITY_MODELS)[number];
 
 export type AgentContext = {
   agentName?: string;

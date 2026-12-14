@@ -13,7 +13,11 @@ import path from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
 
-import { CLAUDE_MODELS, CODEX_MODELS } from "../agents/types";
+import {
+  ANTIGRAVITY_MODELS,
+  CLAUDE_MODELS,
+  CODEX_MODELS,
+} from "../agents/types";
 import { Fixture } from "../fixtures/types";
 import { DurationSchema } from "./reports";
 import { reportDirectory } from "./scores";
@@ -316,6 +320,7 @@ export async function readOptionalCost(directory: string): Promise<unknown> {
 }
 
 const OPTIONAL_MODELS: string[] = [
+  ...ANTIGRAVITY_MODELS.slice(1),
   ...CODEX_MODELS.slice(1),
   ...CLAUDE_MODELS.slice(1),
 ];

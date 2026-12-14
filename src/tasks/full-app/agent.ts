@@ -1,3 +1,4 @@
+import { antigravityAgent } from "../../agents/antigravity/agent";
 import { browserUseAgent } from "../../agents/browser-use/agent";
 import { claudeAgent } from "../../agents/claude/claude-agent";
 import { codexAgent } from "../../agents/codex/codex-agent";
@@ -43,13 +44,31 @@ export function selectFullAppAgent(
   };
 }
 
+function browserToolFor(agent: string) {
+  if (agent.endsWith("-agent-browser")) return "agent-browser";
+  if (agent.endsWith("-e2e")) return "e2e";
+  return "playwright-mcp";
+}
+
+export function codingAgentBrowser(agent: string) {
+  const tool = browserToolFor(agent);
+  return tool === "playwright-mcp" ? "Playwright MCP" : tool;
+}
+
 export function createFullAppAgent(
   agent: Agent,
   options: Pick<
     FullAppOptions,
-    "browser" | "codexModel" | "claudeModel" | "preventCheating" | "recordBugs"
+    | "browser"
+    | "codexModel"
+    | "claudeModel"
+    | "antigravityModel"
+    | "gemini"
+    | "preventCheating"
+    | "recordBugs"
   >,
 ): EvalAgentDefinition {
+  const browserTool = browserToolFor(agent);
   switch (agent) {
     case "mo":
       return moAgent;
@@ -65,11 +84,7 @@ export function createFullAppAgent(
     case "codex-e2e":
       return codexAgent(
         options.browser,
-        agent === "codex-e2e"
-          ? "e2e"
-          : agent === "codex-agent-browser"
-            ? "agent-browser"
-            : "playwright-mcp",
+        browserTool,
         options.codexModel,
         options.preventCheating,
         options.recordBugs,
@@ -79,14 +94,21 @@ export function createFullAppAgent(
     case "claude-e2e":
       return claudeAgent(
         options.browser,
-        agent === "claude-e2e"
-          ? "e2e"
-          : agent === "claude-agent-browser"
-            ? "agent-browser"
-            : "playwright-mcp",
+        browserTool,
         options.claudeModel,
         options.preventCheating,
         options.recordBugs,
+      );
+    case "antigravity-playwright-mcp":
+    case "antigravity-agent-browser":
+    case "antigravity-e2e":
+      return antigravityAgent(
+        options.browser,
+        browserTool,
+        options.antigravityModel,
+        options.preventCheating,
+        options.recordBugs,
+        options.gemini,
       );
   }
 }

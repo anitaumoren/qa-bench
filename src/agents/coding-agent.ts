@@ -26,15 +26,16 @@ type CodingAgentClass = {
     context: AgentContext,
     model: string,
     browser: TestingBrowser,
+    modelEnv?: NodeJS.ProcessEnv,
   ): CodingAgent;
-  family: "codex" | "claude";
+  family: "codex" | "claude" | "antigravity";
   apiKey: string;
   skillOwner: BrowserOptions["skillOwner"];
   e2eProvider: E2EModel["provider"];
   validate(): Promise<void>;
 };
 
-/** Codex or Claude Code, run locally against one fixture; subclasses drive the model. */
+/** A local coding agent testing one fixture. Subclasses drive the model. */
 export abstract class CodingAgent implements EvalAgent {
   readonly preparesEnvironment = true;
   protected findings: FindingsStore;
@@ -52,6 +53,7 @@ export abstract class CodingAgent implements EvalAgent {
     model: string,
     preventCheating: boolean,
     recordBugs: boolean,
+    modelEnv: NodeJS.ProcessEnv = process.env,
   ): EvalAgentDefinition {
     const name = `${this.family}-${browserTool}`;
     const Tool = testingBrowser(browserTool);
@@ -71,10 +73,9 @@ export abstract class CodingAgent implements EvalAgent {
       validateEnvironment: async () => {
         if (recordBugs && (browserTool === "e2e" || browser !== "local"))
           throw new Error("Bug recording needs a local, non-e2e browser.");
-        if (!process.env[this.apiKey])
+        if (!modelEnv[this.apiKey])
           throw new Error(`${this.apiKey} is required.`);
-        await Tool.validate(browser);
-        await this.validate();
+        await Promise.all([Tool.validate(browser), this.validate()]);
       },
       create: (context) =>
         new this(
@@ -82,11 +83,13 @@ export abstract class CodingAgent implements EvalAgent {
           model,
           new Tool(context, {
             browser,
+            tool: browserTool,
             preventCheating,
             recordBugs,
             skillOwner: this.skillOwner,
             e2eModel: { provider: this.e2eProvider, id: model },
           }),
+          modelEnv,
         ),
     };
   }
@@ -95,6 +98,7 @@ export abstract class CodingAgent implements EvalAgent {
     protected context: AgentContext,
     protected model: string,
     protected browser: TestingBrowser,
+    protected modelEnv: NodeJS.ProcessEnv = process.env,
   ) {
     this.findings = new FindingsStore(context.reportDirectory);
   }

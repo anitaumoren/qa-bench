@@ -4,6 +4,8 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { z } from "zod";
 
+import { ANTIGRAVITY_AGENTS } from "../agents/types";
+
 export const AgentSchema = z.enum([
   "mo",
   "devin-qa",
@@ -14,6 +16,7 @@ export const AgentSchema = z.enum([
   "claude-agent-browser",
   "codex-e2e",
   "claude-e2e",
+  ...ANTIGRAVITY_AGENTS,
 ]);
 export type Agent = z.infer<typeof AgentSchema>;
 export const AGENTS = AgentSchema.options;

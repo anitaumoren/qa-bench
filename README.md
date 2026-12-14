@@ -73,15 +73,16 @@ pnpm build-template
 pnpm build-template --cpu 4 --memory 8
 ```
 
-| Environment variable                   | Needed for                                            |
-| -------------------------------------- | ----------------------------------------------------- |
-| `E2B_API_KEY`                          | All runs                                              |
-| `OPENAI_API_KEY`                       | Grading unless `GRADING_API_KEY` is set, and Codex    |
-| `ANTHROPIC_API_KEY`                    | Claude Code                                           |
-| `BROWSERBASE_API_KEY`                  | Codex and Claude Code, unless using `--browser local` |
-| `MOMENTIC_API_KEY`                     | Mo, unless signed in with `qa login`                  |
-| `DEVIN_ORGANIZATION_ID`, `DEVIN_TOKEN` | Devin ([setup](src/agents/devin/README.md))           |
-| `BROWSER_USE_API_KEY`                  | Browser Use                                           |
+| Environment variable                   | Needed for                                                        |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| `E2B_API_KEY`                          | All runs                                                          |
+| `OPENAI_API_KEY`                       | Grading unless `GRADING_API_KEY` is set, and Codex                |
+| `ANTHROPIC_API_KEY`                    | Claude Code                                                       |
+| `GEMINI_API_KEY`                       | Antigravity, including its e2e explorer                           |
+| `BROWSERBASE_API_KEY`                  | Codex, Claude Code and Antigravity unless using `--browser local` |
+| `MOMENTIC_API_KEY`                     | Mo, unless signed in with `qa login`                              |
+| `DEVIN_ORGANIZATION_ID`, `DEVIN_TOKEN` | Devin ([setup](src/agents/devin/README.md))                       |
+| `BROWSER_USE_API_KEY`                  | Browser Use                                                       |
 
 To grade through an OpenAI-compatible Responses proxy, set `GRADING_BASE_URL`
 (for example, `https://gateway.example/v1`). Use `GRADING_API_KEY` for its bearer
@@ -112,6 +113,7 @@ pnpm merge --fixtures saleor/areas/vouchers
 
 `--agent` takes `mo`, `codex-playwright-mcp`, `claude-playwright-mcp`,
 `codex-agent-browser`, `claude-agent-browser`, `codex-e2e`, `claude-e2e`,
+`antigravity-playwright-mcp`, `antigravity-agent-browser`, `antigravity-e2e`,
 `devin-qa` or `browser-use`. `--fixtures` takes an app
 (`gitea`), all of its areas (`gitea/areas`), one area, or `oss-areas`.
 `--fixtures-dir <dir>`, repeatable, reads fixtures from directories laid out
@@ -121,6 +123,35 @@ directory; an app's areas combine across directories.
 Each run is graded when it finishes and saved to
 `reports/<agent>/<fixture>/<run-id>/`. `merge` writes `reports/comparison.md`.
 
+### Antigravity
+
+Install the [Antigravity CLI](https://antigravity.google/docs/install/) on
+`PATH` as `agy` (tested with 1.5.30). Set `GEMINI_API_KEY` for the Gemini API.
+Each session gets a temporary home, independent of your interactive login,
+settings and MCP servers. For e2e video, install the matching Playwright FFmpeg
+build even when using a remote browser.
+
+```bash
+pnpm exec playwright-core install ffmpeg
+pnpm eval --agent antigravity-agent-browser --fixtures gitea/areas/labels --minutes 15 --prevent-cheating
+pnpm eval --agent antigravity-e2e --fixtures gitea/areas/labels --minutes 15 --prevent-cheating
+pnpm eval --agent antigravity-playwright-mcp --fixtures gitea/areas/labels --minutes 15 --prevent-cheating
+```
+
+All three use `gemini-4-neon` at medium effort by default. Use `--model` with
+`gemini-4-hydrogen`, `gemini-4-carbon` or `gemini-4-argon` to change the model.
+The e2e explorer uses the same model and effort as its parent.
+
+Check `transcript.jsonl` in the report directory for the selected model,
+browser calls and reporting acknowledgments. For delegated work,
+`subagents/<conversation-id>.jsonl` records tool calls, results and token usage.
+`cost.json` includes each child's model cost and marks missing usage incomplete.
+Under `runs/<agent>/<fixture>/<run-id>/`,
+`antigravity-artifacts/` retains screenshots and full tool output referenced
+by step number in the transcript. For e2e, see `e2e-model-calls.jsonl` and
+the exploration traces in `e2e-workspace/.e2e/`. Treat these files as private.
+The brief and browser output can contain fixture logins.
+
 ## Methodology
 
 ### Brief
@@ -128,7 +159,7 @@ Each run is graded when it finishes and saved to
 Every agent gets the same short brief from
 [`bugbash-brief.ts`](src/tasks/full-app/bugbash-brief.ts): the app URL, test accounts, the
 area's scope and entry points, and the rule not to read benchmark files. Codex,
-Claude Code and Devin are also told which browser to use and how to save
+Claude Code, Antigravity and Devin are also told which browser to use and how to save
 findings. Devin's prompt adds its
 [isolation rules](src/agents/devin/README.md). Browser Use gets the
 same rules from [`hosted-agents.ts`](src/agents/hosted-agents.ts), but keeps its
@@ -148,21 +179,34 @@ to Mo.
 
 ### Agents
 
-Versions are pinned in [`package.json`](package.json).
+Package versions are pinned in [`package.json`](package.json). Install the
+[Antigravity CLI](#antigravity) separately.
 
 | Agent       | Model and reasoning effort   | Browser                                              |
 | ----------- | ---------------------------- | ---------------------------------------------------- |
 | Mo          | Chosen by Momentic's service | Hosted by Momentic                                   |
 | Codex       | `gpt-6.1-sol`, medium        | Playwright MCP, agent-browser or e2e, on Browserbase |
 | Claude Code | `claude-opus-5-5`, medium    | Playwright MCP, agent-browser or e2e, on Browserbase |
+| Antigravity | `gemini-4-neon`, medium      | Playwright MCP, agent-browser or e2e, on Browserbase |
 | Devin       | Devin's defaults             | Devin's native browser                               |
-| Browser Use | `bu-4.0`, default reasoning   | Browser Use Cloud, without a proxy                   |
+| Browser Use | `bu-4.0`, default reasoning  | Browser Use Cloud, without a proxy                   |
 
 Results also include Codex with `gpt-6.1-terra` and Claude Code with
 `claude-sonnet-5-5`. Use `--model` to run them.
 
 ### Browsers and subagents
 
+- Antigravity can delegate to [subagents](https://antigravity.google/docs/subagents/?app=cli)
+  with the same driver and site restrictions. They inherit the selected model
+  by default. Each agent can reuse its own local bug IDs and record coverage.
+  Use the report ID returned by `submit_bug` to correct or retract another
+  agent's finding. The agent-browser and e2e
+  variants launch `agy` with
+  [`--dangerously-skip-permissions`](https://antigravity.google/docs/learn/permissions-and-unattended-runs/).
+  Shell commands and file access run with your host user's permissions.
+  Subprocesses can access the run's reporting credentials, so the CLI transcript
+  alone cannot verify who submitted a finding. Use an isolated machine or VM. Playwright MCP has no shell tool and
+  keeps its scoped permissions.
 - `codex-agent-browser` runs without Codex's sandbox, because the sandbox kills
   the agent-browser daemon after each command on Linux. Its shell can write
   anywhere your user can, so run it on a machine or VM you're happy to expose.
@@ -192,14 +236,14 @@ Results also include Codex with `gpt-6.1-terra` and Claude Code with
 
 Coding agents can search the web and find examples of these bugs online instead
 of testing the fixture against its intended behavior. We recommend
-`--prevent-cheating` for Codex, Claude Code and Browser Use runs. The flag is off by
+`--prevent-cheating` for Codex, Claude Code, Antigravity and Browser Use runs. The flag is off by
 default so new runs stay comparable with saved ones, and `merge` labels runs
 that use it separately.
 
-The flag turns off Codex web search, makes Playwright MCP refuse the sites in
+The flag turns off Codex and Antigravity web search, makes Playwright MCP refuse the sites in
 `ANSWER_DOMAINS` ([`answer-domains.ts`](src/shared/answer-domains.ts)), limits
 Browserbase pages to the fixture host, and tells the agent to record a blocked site
-as a coverage limitation. Playwright MCP runs already use Codex's read-only
+as a coverage limitation. Codex Playwright MCP runs already use Codex's read-only
 sandbox, which has no network access.
 
 Claude Code already omits WebSearch and WebFetch from its tool list. With the flag, it also applies the browser restrictions above. Shared agent-browser sessions are kept alive across disconnects. Browserbase sessions get the requested time budget plus two minutes, up to the provider's six-hour limit.
@@ -265,6 +309,8 @@ Costs:
 - Codex is token usage at list prices, plus estimated Browserbase time.
 - Claude Code is the cost reported by the Agent SDK, plus estimated Browserbase
   time.
+- Antigravity uses Gemini input, cache read and output token prices, plus
+  estimated Browserbase usage. The e2e variant adds the explorer's model calls.
 - Mo is its reported session spend.
 - Browser Use is its reported model and search cost, plus its browser's
   reported browser and proxy cost.

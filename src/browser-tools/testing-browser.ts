@@ -17,6 +17,7 @@ export type BrowserTool = "playwright-mcp" | "agent-browser" | "e2e";
 
 export type BrowserOptions = {
   browser: Browser;
+  tool: BrowserTool;
   preventCheating: boolean;
   /** Records each browser and cuts a video clip per bug. */
   recordBugs: boolean;

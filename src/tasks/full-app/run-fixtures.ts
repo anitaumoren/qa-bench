@@ -9,12 +9,16 @@ import {
 } from "../../evals/report-files";
 import { runAgent } from "../../evals/run-agent";
 import { runWorkers } from "../../evals/run-workers";
-import { AgentSchema } from "../../evals/scores";
 import { FixtureExecution } from "../../fixtures/execution";
 import { BenchmarkSandbox, Fixture } from "../../fixtures/types";
 import { writeJson } from "../../shared/json-file";
+import { codingAgentBrowser } from "./agent";
 import { bugbashBrief } from "./bugbash-brief";
-import { DEFAULT_TIME_LIMIT_MS, FullAppOptions } from "./options";
+import {
+  DEFAULT_TIME_LIMIT_MS,
+  FullAppOptions,
+  isCodingAgent,
+} from "./options";
 
 const packageDirectory = path.resolve(import.meta.dirname, "../../..");
 
@@ -161,16 +165,8 @@ async function runFixture({
     let browserTool: Parameters<typeof bugbashBrief>[3];
     if (agentName === "devin-qa") browserTool = "Devin native browser";
     // Mo and caller-supplied agents bring their own browser tools.
-    else if (
-      AgentSchema.safeParse(agentName).success &&
-      agentName !== "mo" &&
-      !agentName?.startsWith("browser-use")
-    )
-      browserTool = agentName?.endsWith("-agent-browser")
-        ? "agent-browser"
-        : agentName?.endsWith("-e2e")
-          ? "e2e"
-          : "Playwright MCP";
+    else if (agentName && isCodingAgent(agentName))
+      browserTool = codingAgentBrowser(agentName);
     const run = await runAgent({
       agent,
       // Mo paces itself by its effort level, so its brief has no time limit.

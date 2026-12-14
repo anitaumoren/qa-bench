@@ -1,5 +1,7 @@
 export type { AgentReport, AgentReportReader } from "./agents/report-reader";
+export { ANTIGRAVITY_MODELS } from "./agents/types";
 export type {
+  AntigravityModel,
   AgentContext,
   AgentExecution,
   AgentResults,

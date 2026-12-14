@@ -3,11 +3,13 @@ import { z } from "zod";
 
 import {
   anthropicPrices,
+  googlePrices,
   openaiPrices as prices,
 } from "../../../agents/model-pricing";
+import { E2EProviderSchema } from "./harness";
 
 const E2ECallSchema = z.object({
-  provider: z.enum(["openai", "anthropic"]),
+  provider: E2EProviderSchema,
   model: z.string(),
   usage: z.object({
     inputTokens: z.object({
@@ -32,9 +34,11 @@ export async function getE2EModelCost(journal: string) {
     const rate =
       provider === "anthropic"
         ? anthropicPrices[model]
-        : input > 272_000
-          ? prices[model]?.long
-          : prices[model]?.short;
+        : provider === "google"
+          ? googlePrices[model]
+          : input > 272_000
+            ? prices[model]?.long
+            : prices[model]?.short;
     if (!rate) throw new Error(`No price for e2e model ${model}`);
     estimatedUsd +=
       ((input - cacheRead - cacheWrite) * rate.input +

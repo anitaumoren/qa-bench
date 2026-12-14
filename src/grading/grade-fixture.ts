@@ -44,6 +44,11 @@ import { GradingPromptRunner } from "./proxy";
 import { OutsideAreaReview, writeReviewArtifacts } from "./review-artifacts";
 
 const root = path.resolve(import.meta.dirname, "../..");
+
+function codingAgentReader(name: string): AgentReportReader {
+  return { ...codexRunner, name, reportDirectory: name };
+}
+
 export const RUNNERS: Record<Agent, AgentReportReader> = {
   mo: moRunner,
   "devin-qa": devinQaRunner,
@@ -75,6 +80,9 @@ export const RUNNERS: Record<Agent, AgentReportReader> = {
     name: "claude-e2e",
     reportDirectory: "claude-e2e",
   },
+  "antigravity-playwright-mcp": codingAgentReader("antigravity-playwright-mcp"),
+  "antigravity-agent-browser": codingAgentReader("antigravity-agent-browser"),
+  "antigravity-e2e": codingAgentReader("antigravity-e2e"),
 };
 
 /** What grading reads from a fixture. */

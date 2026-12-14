@@ -2,11 +2,15 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 
 import {
+  ANTIGRAVITY_MODELS,
+  AntigravityModel,
   Browser,
   CLAUDE_MODELS,
   CODEX_MODELS,
   ClaudeModel,
   CodexModel,
+  GeminiEnvironment,
+  isAntigravityAgent,
   MO_EFFORTS,
   MoEffort,
 } from "../../agents/types";
@@ -15,7 +19,7 @@ import {
   parseExecutionOptions,
 } from "../../evals/execution-options";
 import { parseRunIds } from "../../evals/report-files";
-import { REPORTS_DIRECTORY } from "../../evals/scores";
+import { AGENTS, REPORTS_DIRECTORY } from "../../evals/scores";
 import { DEFAULT_FIXTURE_ROOTS, FixtureRoots } from "../../fixtures/catalog";
 
 export const DEFAULT_TIME_LIMIT_MS = 120 * 60_000;
@@ -32,6 +36,8 @@ export type FullAppOptions = {
   effort?: MoEffort;
   codexModel?: CodexModel;
   claudeModel?: ClaudeModel;
+  antigravityModel?: AntigravityModel;
+  gemini?: GeminiEnvironment;
   outputDirectory: string;
   browser: Browser;
   preventCheating?: boolean;
@@ -99,21 +105,23 @@ export function parseFullAppOptions(
   }
   let codexModel: CodexModel | undefined;
   let claudeModel: ClaudeModel | undefined;
+  let antigravityModel: AntigravityModel | undefined;
   if (values.model !== undefined) {
     if (values.agent?.startsWith("codex-"))
       codexModel = parseModel(CODEX_MODELS, values.model);
     else if (values.agent?.startsWith("claude-"))
       claudeModel = parseModel(CLAUDE_MODELS, values.model);
-    else throw new Error("--model applies only to Codex and Claude agents.");
+    else if (isAntigravityAgent(values.agent))
+      antigravityModel = parseModel(ANTIGRAVITY_MODELS, values.model);
+    else
+      throw new Error(
+        "--model applies only to Codex, Claude and Antigravity agents.",
+      );
   }
   if (values["prevent-cheating"]) {
-    if (
-      !values.agent?.startsWith("codex-") &&
-      !values.agent?.startsWith("claude-") &&
-      values.agent !== "browser-use"
-    )
+    if (!isCodingAgent(values.agent) && values.agent !== "browser-use")
       throw new Error(
-        "--prevent-cheating applies only to Codex, Claude and Browser Use agents.",
+        "--prevent-cheating applies only to coding agents and Browser Use.",
       );
     if (values["grade-only"])
       throw new Error(
@@ -122,13 +130,9 @@ export function parseFullAppOptions(
   }
   if (values["record-bugs"]) {
     const browserUse = values.agent === "browser-use";
-    if (
-      !values.agent?.startsWith("codex-") &&
-      !values.agent?.startsWith("claude-") &&
-      !browserUse
-    )
+    if (!isCodingAgent(values.agent) && !browserUse)
       throw new Error(
-        "--record-bugs applies only to Codex, Claude and Browser Use agents.",
+        "--record-bugs applies only to coding agents and Browser Use.",
       );
     if (values.agent?.endsWith("-e2e"))
       throw new Error("--record-bugs does not support e2e agents yet.");
@@ -155,6 +159,7 @@ export function parseFullAppOptions(
     effort,
     codexModel,
     claudeModel,
+    antigravityModel,
     ...(values["prevent-cheating"] ? { preventCheating: true } : {}),
     ...(values["record-bugs"] ? { recordBugs: true } : {}),
     outputDirectory:
@@ -174,22 +179,21 @@ function parseModel<Model extends string>(
   return selected;
 }
 
+export function isCodingAgent(agent: string | undefined) {
+  return AGENTS.some(
+    (name) => name === agent && /^(codex|claude|antigravity)-/.test(name),
+  );
+}
+
 function parseBrowser(
   agent: string | undefined,
   browser: string | undefined,
 ): Browser {
   if (browser === undefined) return "browserbase";
-  if (
-    ![
-      "codex-playwright-mcp",
-      "claude-playwright-mcp",
-      "codex-agent-browser",
-      "claude-agent-browser",
-      "codex-e2e",
-      "claude-e2e",
-    ].includes(agent ?? "")
-  )
-    throw new Error("--browser applies only to Codex and Claude agents.");
+  if (!isCodingAgent(agent))
+    throw new Error(
+      "--browser applies only to Codex, Claude and Antigravity agents.",
+    );
   if (browser !== "browserbase" && browser !== "local")
     throw new Error("--browser must be browserbase or local.");
   return browser;

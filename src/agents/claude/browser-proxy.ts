@@ -171,34 +171,38 @@ export class BrowserProxy {
       instructions:
         "Each agent, including each subagent, gets its own separate browser.",
       timeout: TOOL_TIMEOUT_MS,
-      listTools: async () => {
-        this.tools ??= this.browser(PARENT)
-          .call("tools/list", {})
-          .catch((err: unknown) => {
-            this.tools = undefined;
-            throw err;
-          });
-        return z
-          .object({ tools: z.array(ToolSchema) })
-          .parse(await this.tools)
-          .tools.filter(
-            (tool) => !this.launch.disabledTools.includes(tool.name),
-          );
-      },
-      callTool: async (call) => {
-        if (this.launch.disabledTools.includes(call.name))
-          throw new Error(`Unknown tool: ${call.name}`);
+      listTools: () => this.listTools(),
+      callTool: (call) => {
         const toolUseId = call._meta?.["claudecode/toolUseId"];
         const agent = (toolUseId && this.callers.get(toolUseId)) ?? PARENT;
         if (toolUseId) this.callers.delete(toolUseId);
-        return ToolResultSchema.parse(
-          await this.browser(agent).call("tools/call", {
-            name: call.name,
-            arguments: call.arguments ?? {},
-          }),
-        );
+        return this.callTool(call, agent);
       },
     });
+  }
+
+  async listTools() {
+    this.tools ??= this.browser(PARENT)
+      .call("tools/list", {})
+      .catch((err: unknown) => {
+        this.tools = undefined;
+        throw err;
+      });
+    return z
+      .object({ tools: z.array(ToolSchema) })
+      .parse(await this.tools)
+      .tools.filter((tool) => !this.launch.disabledTools.includes(tool.name));
+  }
+
+  async callTool(call: { name: string; arguments?: unknown }, agent = PARENT) {
+    if (this.launch.disabledTools.includes(call.name))
+      throw new Error(`Unknown tool: ${call.name}`);
+    return ToolResultSchema.parse(
+      await this.browser(agent).call("tools/call", {
+        name: call.name,
+        arguments: call.arguments ?? {},
+      }),
+    );
   }
 
   async close() {
