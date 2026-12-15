@@ -28,7 +28,7 @@ import {
 } from "../../browser-tools/testing-browser";
 import { writeJson } from "../../shared/json-file";
 import { CODEX_COMMAND, CODEX_PACKAGE } from "../codex/codex-agent";
-import { FINDINGS_TOOLS, FindingsStore } from "../codex/findings-store";
+import { FINDINGS_TOOLS } from "../codex/findings-store";
 import { CodingAgent } from "../coding-agent";
 import {
   Browser,
@@ -37,6 +37,7 @@ import {
   EvalAgentDefinition,
 } from "../types";
 import { BrowserProxy } from "./browser-proxy";
+import { claudeReporting } from "./reporting";
 import { ToolSchema, sdkMcpServer } from "./sdk-mcp";
 
 const require = createRequire(import.meta.url);
@@ -68,15 +69,15 @@ function denyTool(reason: string): SyncHookJSONOutput {
   };
 }
 
-function reportingServer(store: FindingsStore) {
+function reportingServer(reporter: ReturnType<typeof claudeReporting>) {
   return sdkMcpServer({
     name: "reporting",
     listTools: async () =>
       FINDINGS_TOOLS.map(({ type: _, ...tool }) => ToolSchema.parse(tool)),
     async callTool(call) {
       try {
-        await store.handleTool(call.name, call.arguments);
-        return { content: [{ type: "text", text: "Saved." }] };
+        const text = await reporter.callTool(call);
+        return { content: [{ type: "text", text }] };
       } catch (err) {
         return {
           isError: true,
@@ -161,6 +162,7 @@ export class ClaudeAgent extends CodingAgent {
 
   protected findingsToolPrefix = "reporting.";
   private session: Query | undefined;
+  private reporter = claudeReporting(this.findings);
   private browserProxy: BrowserProxy | undefined;
   private transcript: WriteStream | undefined;
   private child: ChildProcessWithoutNullStreams | undefined;
@@ -244,7 +246,7 @@ export class ClaudeAgent extends CodingAgent {
           ...(this.browserProxy
             ? { playwright: this.browserProxy.server() }
             : {}),
-          reporting: reportingServer(this.findings),
+          reporting: reportingServer(this.reporter),
         },
         hooks: {
           PreToolUse: [{ hooks: [async (input) => this.guardTool(input)] }],
@@ -405,14 +407,13 @@ export class ClaudeAgent extends CodingAgent {
 
   private async guardTool(input: HookInput): Promise<SyncHookJSONOutput> {
     if (input.hook_event_name !== "PreToolUse") return {};
+    if (input.tool_name.startsWith("mcp__reporting__")) {
+      this.reporter.assign(input.tool_use_id, input.agent_id);
+      return {};
+    }
     if (input.tool_name.startsWith("mcp__playwright__")) {
       this.browserProxy?.assign(input.tool_use_id, input.agent_id);
       return {};
-    }
-    if (input.agent_id && input.tool_name.startsWith("mcp__reporting__")) {
-      return denyTool(
-        "Send your findings to the parent; only the root agent accepts eval results.",
-      );
     }
     if (input.tool_name === "Bash" && this.shellSandbox.length) {
       const bash = BashInputSchema.parse(input.tool_input);

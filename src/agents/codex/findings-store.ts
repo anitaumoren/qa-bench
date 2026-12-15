@@ -29,29 +29,49 @@ const SavedFindingsSchema = CoverageSchema.extend({
   ),
 });
 
-export const FINDINGS_TOOLS = [
-  {
-    type: "function",
-    name: "submit_bug",
-    description:
-      "Persist a completed, verified bug immediately. Use a stable id for this underlying defect; repeat the id to replace its evidence. Only accept bugs you reproduced, never guesses. The accepted findings are the eval result even if execution is interrupted.",
-    inputSchema: z.toJSONSchema(SubmittedBugSchema),
-  },
-  {
-    type: "function",
-    name: "remove_bug",
-    description:
-      "Remove a previously accepted bug by id when disproved or identified as a duplicate.",
-    inputSchema: z.toJSONSchema(RemoveBugSchema),
-  },
-  {
-    type: "function",
-    name: "record_coverage",
-    description:
-      "Incrementally persist areas explored and limitations. Entries are added to the saved report without replacing earlier coverage.",
-    inputSchema: z.toJSONSchema(CoverageSchema),
-  },
-];
+export const FindingScope = z
+  .enum(["local", "report"])
+  .optional()
+  .describe(
+    "Defaults to local. Use report only with a report ID returned by submit_bug to edit or retract another agent's finding.",
+  );
+
+function findingsTools(shared: boolean) {
+  return [
+    {
+      type: "function",
+      name: "submit_bug",
+      description:
+        "Persist a completed, verified bug immediately. Use a stable id for this underlying defect; repeat the id to replace its evidence. Only accept bugs you reproduced, never guesses. The accepted findings are the eval result even if execution is interrupted.",
+      inputSchema: z.toJSONSchema(
+        shared
+          ? SubmittedBugSchema.extend({ scope: FindingScope })
+          : SubmittedBugSchema,
+      ),
+    },
+    {
+      type: "function",
+      name: "remove_bug",
+      description:
+        "Remove a previously accepted bug by id when disproved or identified as a duplicate.",
+      inputSchema: z.toJSONSchema(
+        shared
+          ? RemoveBugSchema.extend({ scope: FindingScope })
+          : RemoveBugSchema,
+      ),
+    },
+    {
+      type: "function",
+      name: "record_coverage",
+      description:
+        "Incrementally persist areas explored and limitations. Entries are added to the saved report without replacing earlier coverage.",
+      inputSchema: z.toJSONSchema(CoverageSchema),
+    },
+  ];
+}
+
+export const FINDINGS_TOOLS = findingsTools(true);
+export const SINGLE_AGENT_FINDINGS_TOOLS = findingsTools(false);
 
 export class FindingsStore {
   private bugs = new Map<

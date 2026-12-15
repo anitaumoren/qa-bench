@@ -132,7 +132,7 @@ test("workers and the parent share findings until the cutoff", async (t) => {
     summary: "Missing",
     reproSteps: ["Open labels"],
   };
-  const id = "label";
+  const id = "@checkout:empty-cart";
   const other = { ...bug, name: "Description" };
   const first = await call("one", "submit_bug", { id, bug });
   await call("two", "submit_bug", { id, bug: other });
@@ -140,9 +140,13 @@ test("workers and the parent share findings until the cutoff", async (t) => {
   const reportId = first.content[0].text.split("Report ID: ")[1];
   assert.ok(reportId);
   const corrected = { ...bug, actual: "Clipped" };
-  await call("parent", "submit_bug", { id: reportId, bug: corrected });
+  await call("parent", "submit_bug", {
+    id: reportId,
+    scope: "report",
+    bug: corrected,
+  });
   assert.deepEqual((await store.collect()).bugs, [corrected, other]);
-  await call("two", "remove_bug", { id: reportId });
+  await call("two", "remove_bug", { id: reportId, scope: "report" });
   assert.deepEqual((await store.collect()).bugs, [other]);
   await call("two", "remove_bug", { id });
   assert.deepEqual((await store.collect()).bugs, []);

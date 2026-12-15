@@ -11,6 +11,7 @@ import {
 } from "../../browser-tools/testing-browser";
 import { writeJson } from "../../shared/json-file";
 import { CodingAgent } from "../coding-agent";
+import { reportFinding } from "../report-finding";
 import {
   AgentContext,
   Browser,
@@ -84,14 +85,8 @@ export class CodexAgent extends CodingAgent {
     this.server = new CodexAppServer(
       CODEX_COMMAND,
       env,
-      async (threadId, tool, args) => {
-        if (threadId !== this.sessionId) {
-          throw new Error(
-            "Send your findings to the parent; only the root agent accepts eval results.",
-          );
-        }
-        await this.findings.handleTool(tool, args);
-      },
+      (threadId, tool, args) =>
+        reportFinding(this.findings, threadId, tool, args),
     );
     await this.server.initialize(signal);
     const { thread } = z.object({ thread: z.object({ id: z.string() }) }).parse(

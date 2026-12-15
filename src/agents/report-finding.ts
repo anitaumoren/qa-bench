@@ -1,8 +1,10 @@
 import { z } from "zod";
 
-import { FindingsStore } from "./codex/findings-store";
+import { FindingScope, FindingsStore } from "./codex/findings-store";
 
-const FindingId = z.object({ id: z.string().min(1) }).passthrough();
+const FindingId = z
+  .object({ id: z.string().min(1), scope: FindingScope })
+  .passthrough();
 
 /** Local IDs belong to one agent. Report IDs can be shared for corrections and retractions. */
 export async function reportFinding(
@@ -15,8 +17,8 @@ export async function reportFinding(
     await store.handleTool(tool, args);
     return "Saved.";
   }
-  const { id, ...rest } = FindingId.parse(args);
-  const shared = /^@[^:]+:/.test(id);
+  const { id, scope, ...rest } = FindingId.parse(args);
+  const shared = scope === "report";
   const reportId = shared ? id : `@${encodeURIComponent(caller)}:${id}`;
   await store.handleTool(
     tool,
@@ -24,6 +26,6 @@ export async function reportFinding(
     { requireExisting: shared },
   );
   return tool === "submit_bug"
-    ? `Saved. Share this ID for corrections or retractions. Report ID: ${reportId}`
+    ? `Saved. Use scope "report" with this ID for corrections or retractions. Report ID: ${reportId}`
     : "Saved.";
 }

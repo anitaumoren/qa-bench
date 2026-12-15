@@ -199,8 +199,8 @@ Results also include Codex with `gpt-6.1-terra` and Claude Code with
 - Antigravity can delegate to [subagents](https://antigravity.google/docs/subagents/?app=cli)
   with the same driver and site restrictions. They inherit the selected model
   by default. Each agent can reuse its own local bug IDs and record coverage.
-  Use the report ID returned by `submit_bug` to correct or retract another
-  agent's finding. The agent-browser and e2e
+  To correct or retract another agent's finding, set `scope: "report"` and
+  pass the report ID returned by `submit_bug`. The agent-browser and e2e
   variants launch `agy` with
   [`--dangerously-skip-permissions`](https://antigravity.google/docs/learn/permissions-and-unattended-runs/).
   Shell commands and file access run with your host user's permissions.
@@ -228,6 +228,10 @@ Results also include Codex with `gpt-6.1-terra` and Claude Code with
   `codex-agent-browser`, these runs have no shell sandbox.
 - `--browser local` replaces Browserbase with headless Chromium on the host.
   Playwright MCP runs then have no subagents, and `merge` labels them separately.
+- In Codex and Claude Code, the parent and subagents share a report. Each can
+  submit verified bugs, update or retract its own findings by local ID, and
+  record coverage. To update or retract another agent's finding, set
+  `scope: "report"` and pass the report ID returned by `submit_bug`.
 - Mo manages its own subagents, and `--max-concurrent-sub-agents` caps them.
   Devin runs in one session with no child sessions. Browser Use runs one
   Browser Use Cloud agent session with one browser.

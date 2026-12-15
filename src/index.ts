@@ -31,7 +31,13 @@ export {
   loginCodexWithApiKey,
 } from "./agents/codex/codex-app-server";
 export type { CodexNotification } from "./agents/codex/codex-app-server";
-export { FINDINGS_TOOLS, FindingsStore } from "./agents/codex/findings-store";
+export { reportFinding } from "./agents/report-finding";
+export { claudeReporting } from "./agents/claude/reporting";
+export {
+  FINDINGS_TOOLS,
+  FindingsStore,
+  SINGLE_AGENT_FINDINGS_TOOLS,
+} from "./agents/codex/findings-store";
 export {
   browserCost,
   browserCostError,

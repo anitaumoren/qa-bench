@@ -94,7 +94,7 @@ export class CodexAppServer {
       threadId: string,
       tool: string,
       args: unknown,
-    ) => Promise<void>,
+    ) => Promise<string>,
     features: Record<string, boolean> = {},
   ) {
     this.child = spawn(
@@ -224,12 +224,14 @@ export class CodexAppServer {
     let result;
     try {
       const call = ToolCallSchema.parse(params);
-      await this.handleTool(call.threadId, call.tool, call.arguments);
+      const text = await this.handleTool(
+        call.threadId,
+        call.tool,
+        call.arguments,
+      );
       result = {
         success: true,
-        contentItems: [
-          { type: "inputText", text: "Saved to the evaluation results." },
-        ],
+        contentItems: [{ type: "inputText", text }],
       };
     } catch (err) {
       process.stderr.write(`Codex reporting tool failed: ${err}\n`);

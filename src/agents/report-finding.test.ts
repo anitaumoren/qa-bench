@@ -45,11 +45,15 @@ test("a mistyped report ID cannot create or retract a finding", async (t) => {
   const id = "@worker:21";
   await Promise.all([
     assert.rejects(
-      reportFinding(store, "parent", "remove_bug", { id }),
+      reportFinding(store, "parent", "remove_bug", { id, scope: "report" }),
       /unknown report ID/i,
     ),
     assert.rejects(
-      reportFinding(store, "parent", "submit_bug", { id, bug }),
+      reportFinding(store, "parent", "submit_bug", {
+        id,
+        scope: "report",
+        bug,
+      }),
       /unknown report ID/i,
     ),
   ]);
@@ -63,7 +67,11 @@ test("a queued correction cannot recreate a finding that was just retracted", as
   await Promise.all([
     reportFinding(store, "worker", "remove_bug", { id: "12" }),
     assert.rejects(
-      reportFinding(store, "parent", "submit_bug", { id, bug }),
+      reportFinding(store, "parent", "submit_bug", {
+        id,
+        scope: "report",
+        bug,
+      }),
       /unknown report ID/i,
     ),
   ]);
