@@ -897,6 +897,18 @@
         "Read the results area on the right."
       ],
       "reason": "Initial command bar search is scoped to commands, so workflows require entering Fallback Search first."
+    },
+    {
+      "name": "Discard Draft fails silently on a workflow with only its initial version",
+      "summary": "The report claims that discarding a newly created workflow’s first draft fails without a visible explanation.",
+      "expected": "If the initial version cannot be deleted, clicking Discard Draft should explain the restriction.",
+      "actual": "The reported click leaves the draft in place and produces only a console error, with no notification in the editor.",
+      "reproSteps": [
+        "Open Workflows and click New Workflow.",
+        "Before adding a trigger or activating the workflow, click Discard Draft in the toolbar.",
+        "Check for an error notification while the initial draft remains open."
+      ],
+      "reason": "The editor immediately displays “The initial version of a workflow can not be deleted”. This rejects the claim of missing feedback on the initial draft. It does not address discarding later versions."
     }
   ]
 }

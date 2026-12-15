@@ -202,6 +202,18 @@
         "Reload the settings page and read the Description field."
       ],
       "reason": "The archive modal specifically states that read-only applies to making new commits or opening issues and PRs. Repo settings are meant to stay editable so admins can still update basic details or unarchive the repo later."
+    },
+    {
+      "name": "Invalid default wiki branch is silently discarded after a successful settings update",
+      "summary": "The report says that Gitea restores the previous wiki branch and shows only a success message.",
+      "expected": "Saving an invalid branch name should tell the user that the wiki branch could not be changed.",
+      "actual": "After saving bad..branch, the field reverts to main and the page reports that the repository settings were updated without warning that the branch change failed.",
+      "reproSteps": [
+        "As the repository owner, open Settings for eval/harbor-handbook.",
+        "Under Advanced Settings, keep the built-in wiki enabled and replace main with bad..branch in Default Wiki Branch Name.",
+        "Click Update Settings and check the messages at the top of the page and the saved branch name."
+      ],
+      "reason": "The page shows “Failed to change the default wiki branch.” alongside “The repository settings have been updated.” The branch stays on main. The rejected claim is that no warning appeared. The two messages may still be confusing."
     }
   ]
 }

@@ -720,6 +720,18 @@
         "Reload the question and inspect title and row count."
       ],
       "reason": "Saving from an out-of-date form saves the whole form as it was shown, so it replaces newer changes made elsewhere. Last write wins."
+    },
+    {
+      "name": "Row limit rounds 999999999999 on blur while the SQL keeps the original value",
+      "summary": "The report claims that the row limit shown in the notebook differs from the generated LIMIT clause.",
+      "expected": "The row limit field and the generated SQL should both show 999999999999.",
+      "actual": "The reported field value changes to 999999995904 after blur while the SQL still uses LIMIT 999999999999.",
+      "reproSteps": [
+        "Start a notebook question using Sample Database > Products and click Row limit.",
+        "Enter 999999999999 and press Tab to leave the field.",
+        "Open View SQL and compare the visible field with the LIMIT clause."
+      ],
+      "reason": "The field and SQL both display 999999999999. Chromium reports 999999995904 for the spinbutton in its accessibility tree, which explains the number in the agent snapshot. The displayed value did not change."
     }
   ]
 }

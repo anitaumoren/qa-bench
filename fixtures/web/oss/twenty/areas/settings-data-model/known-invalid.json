@@ -685,6 +685,43 @@
         "Now click into the Singular field and type 'agent1 Thing'."
       ],
       "reason": "The Singular input intentionally auto-derives and syncs the Plural field on change by design, and the Plural field remains directly editable afterward to restore any custom value."
+    },
+    {
+      "name": "Run Function gives no feedback when logic function execution is disabled",
+      "summary": "The report says the Test tab leaves the output unchanged and shows no error when execution is disabled.",
+      "expected": "The Test tab should explain why the function cannot run.",
+      "actual": "The reported failure appears only in the console. The output retains its placeholder and no error toast appears.",
+      "reproSteps": [
+        "As a workspace administrator, open Settings > AI > Tools and create a tool.",
+        "Open the logic function’s Test tab, choose the AI tool sample input and click Run Function.",
+        "Check for feedback immediately after the run attempt."
+      ],
+      "reason": "A visible toast says “Logic function execution is disabled.” The console exception and unchanged output do not establish a silent failure."
+    },
+    {
+      "name": "Member Permissions tab is blank for a user with Users access but no Roles access",
+      "summary": "The report claims the Permissions tab shows no content or explanation when a member can manage users but cannot manage roles.",
+      "expected": "Opening another member’s Permissions tab should display permission details or an explanatory message.",
+      "actual": "The reported panel is completely blank below the Infos and Permissions tabs.",
+      "reproSteps": [
+        "As an administrator, create a role in Settings > Members > Roles. Turn off Settings All Access and enable Users while leaving Roles off.",
+        "Save the role and assign it to Jony Ive.",
+        "Sign in as Jony, open Settings > Members, select Phil Schiler and click Permissions."
+      ],
+      "reason": "The panel visibly says “No role assigned to this member”. The compact browser snapshot omitted that text. This rejection covers the claim of an empty panel only."
+    },
+    {
+      "name": "Saving an approved access domain opens Team instead of returning to Invite",
+      "summary": "The report infers that the Team tab opens because the saved page URL drops the Invite fragment.",
+      "expected": "After saving a domain, the user should return to the Invite tab with Approved Domains visible.",
+      "actual": "The report says that saving opens Team and the user must select Invite again to see the domain.",
+      "reproSteps": [
+        "As a workspace administrator, open Settings > Members > Invite.",
+        "Under Approved Domains, click Add Approved Access Domain.",
+        "Enter example.test as the domain and qa as the verification email prefix, then click Save.",
+        "Inspect the visible tab and domain list before navigating or reloading."
+      ],
+      "reason": "The URL changes to /settings/members without #invite, but the Invite tab stays open and lists example.test as Pending. The page asks the user to check their email. No tab switch is needed."
     }
   ]
 }
