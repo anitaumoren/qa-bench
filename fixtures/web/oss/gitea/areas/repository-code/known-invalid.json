@@ -234,6 +234,18 @@
         "Click 'Commit Changes' to see that the app only then complains that the file no longer exists"
       ],
       "reason": "Manually navigating to /_delete/main/agent4-does-not-exist.md renders the delete form and safely catches the missing file with a validation error upon submission."
+    },
+    {
+      "name": "File finder logs a JSON parse error on an empty repository",
+      "summary": "Opening the file finder before the first commit triggers an HTTP 500 from the tree-list endpoint and a console error.",
+      "expected": "The file finder should handle an uninitialized repository without trying to parse an HTML error page as JSON.",
+      "actual": "The finder loads, but /tree-list/branch/main returns HTML with status 500. The browser logs a JSON parse error.",
+      "reproSteps": [
+        "Create a repository without initializing it or adding any commits.",
+        "Open /<owner>/<repo>/find/branch/main.",
+        "Compare the visible file list with the tree-list response and browser console."
+      ],
+      "reason": "The repository contains no files, so the empty list is expected. The 500 and parse error appeared only in diagnostics. The report showed no missing files or misleading search result on a populated repository."
     }
   ]
 }

@@ -722,6 +722,29 @@
         "Inspect the visible tab and domain list before navigating or reloading."
       ],
       "reason": "The URL changes to /settings/members without #invite, but the Invite tab stays open and lists example.test as Pending. The page asks the user to check their email. No tab switch is needed."
+    },
+    {
+      "name": "AI Tools tab logs GraphQL validation errors for the logo field",
+      "summary": "Opening the Tools tab sends two metadata queries that request an undefined logo field.",
+      "expected": "The Tools tab should load application and marketplace metadata without GraphQL validation errors.",
+      "actual": "Two POST /metadata requests return HTTP 400 because Application and MarketplaceApp have no logo field. The browser logs both errors.",
+      "reproSteps": [
+        "As a workspace administrator, open Settings > AI > Tools at /settings/ai#tools.",
+        "Compare the rendered tool list with the responses for FindManyApplicationsForToolTable and FindManyMarketplaceAppsForToolTable."
+      ],
+      "reason": "The Tools tab displayed its list despite the two failed requests. The report identified no missing tool, unusable action or visible error. The schema errors alone do not establish a UI failure."
+    },
+    {
+      "name": "Saving a duplicate role name logs an uncaught GraphQL exception",
+      "summary": "Renaming a role to an existing name raises a browser exception alongside the duplicate-name validation toast.",
+      "expected": "The editor should reject the duplicate name and explain the conflict without an uncaught exception.",
+      "actual": "The editor shows “A role with this label already exists.” and the console logs CombinedGraphQLErrors for the role update.",
+      "reproSteps": [
+        "As a workspace administrator, create and save a custom role under Settings > Members > Roles.",
+        "Open the role’s Settings tab, change Role name to Admin and click Save.",
+        "Compare the validation message in the editor with the browser error."
+      ],
+      "reason": "The editor rejected the duplicate and explained the conflict in a visible toast. The additional console exception had no demonstrated effect on the user’s ability to correct the name."
     }
   ]
 }

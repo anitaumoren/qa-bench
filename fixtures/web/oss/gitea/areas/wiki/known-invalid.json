@@ -204,6 +204,18 @@
         "Reload the page and observe 'Check radio' is gone, with no warning shown at save time."
       ],
       "reason": "Saving from an out-of-date form saves the whole form as it was shown, so it replaces newer changes made elsewhere. Last write wins."
+    },
+    {
+      "name": "Missing image in the first wiki preview returns two HTML error documents",
+      "summary": "Previewing a missing relative image before the wiki is initialized triggers an HTTP 500 with two error pages in one response.",
+      "expected": "The raw wiki endpoint should return 404 for a missing image.",
+      "actual": "The request to /wiki/raw/x returns HTTP 500 and two concatenated HTML error documents.",
+      "reproSteps": [
+        "Open a repository with no wiki pages and choose Create the First Page.",
+        "Enter ![img](x) in the page content without uploading a file named x, then click Preview.",
+        "Compare the rendered preview with the response to the image request."
+      ],
+      "reason": "The image does not exist, so the preview has no image to display. The two error documents appear only in the network response. The report showed no failure to render an existing image or the rest of the preview."
     }
   ]
 }
