@@ -76,16 +76,26 @@ export class FindingsStore {
     await this.persist();
   }
 
-  handleTool(tool: string, args: unknown) {
+  handleTool(
+    tool: string,
+    args: unknown,
+    options?: { requireExisting: boolean },
+  ) {
     if (this.sealed) {
       // Deadline shutdown closes admission while already accepted writes drain.
       throw new Error("The evaluation has stopped accepting findings.");
     }
+    // Check inside the queued write so an earlier retraction cannot be undone by a stale correction.
+    const checkId = (id: string) => {
+      if (options?.requireExisting && !this.bugs.has(id))
+        throw new Error(`Unknown report ID: ${id}`);
+    };
     let apply: () => void;
     if (tool === "submit_bug") {
       // Stable IDs make retries and corrections replace an existing finding.
       const { id, bug } = SubmittedBugSchema.parse(args);
       apply = () => {
+        checkId(id);
         // Corrections keep the first submission time as the discovery time.
         const submittedAt =
           this.bugs.get(id)?.submittedAt ?? new Date().toISOString();
@@ -94,6 +104,7 @@ export class FindingsStore {
     } else if (tool === "remove_bug") {
       const { id } = RemoveBugSchema.parse(args);
       apply = () => {
+        checkId(id);
         this.bugs.delete(id);
       };
     } else if (tool === "record_coverage") {

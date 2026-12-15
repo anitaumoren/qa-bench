@@ -16,10 +16,13 @@ export async function reportFinding(
     return "Saved.";
   }
   const { id, ...rest } = FindingId.parse(args);
-  const reportId = /^@[^:]+:/.test(id)
-    ? id
-    : `@${encodeURIComponent(caller)}:${id}`;
-  await store.handleTool(tool, { ...rest, id: reportId });
+  const shared = /^@[^:]+:/.test(id);
+  const reportId = shared ? id : `@${encodeURIComponent(caller)}:${id}`;
+  await store.handleTool(
+    tool,
+    { ...rest, id: reportId },
+    { requireExisting: shared },
+  );
   return tool === "submit_bug"
     ? `Saved. Share this ID for corrections or retractions. Report ID: ${reportId}`
     : "Saved.";
