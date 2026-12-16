@@ -745,6 +745,18 @@
         "Compare the validation message in the editor with the browser error."
       ],
       "reason": "The editor rejected the duplicate and explained the conflict in a visible toast. The additional console exception had no demonstrated effect on the user’s ability to correct the name."
+    },
+    {
+      "name": "Profile picture and workspace logo uploads fail to fetch through Agent Browser on Browserbase",
+      "summary": "Uploading a small square PNG through Agent Browser on Browserbase fails on both the Profile and General settings pages.",
+      "expected": "Twenty should save the PNG as the profile picture or workspace logo and enable Remove.",
+      "actual": "The multipart POST to /metadata fails with TypeError: Failed to fetch. Profile shows an upload error, General shows network errors, and Remove stays disabled on both pages.",
+      "reproSteps": [
+        "Connect Agent Browser to a remote Browserbase session and open Settings > Profile.",
+        "Use Upload under Picture to select a local 64×64 PNG.",
+        "Repeat the upload under Settings > General for the workspace logo."
+      ],
+      "reason": "The failure reproduced through Agent Browser on Browserbase. Both uploads succeeded when Playwright supplied the same PNG as bytes to the file chooser, locally and on Browserbase. This report does not establish a defect in Twenty’s handling of a valid image."
     }
   ]
 }
