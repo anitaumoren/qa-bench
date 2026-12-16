@@ -812,6 +812,33 @@
         ]
       ],
       "severity": 3
+    },
+    {
+      "name": "Gitea confirms and retains a new deploy key while showing SSH Disabled",
+      "summary": "Repository settings show SSH Disabled and offer no way to add a deploy key, yet Gitea confirms a new key and keeps it in the repository’s list.",
+      "expected": "While deploy key creation is disabled, Gitea should reject new keys and leave the list unchanged.",
+      "actual": "Gitea displayed a success message for a new deploy key. Later views of the same repository still showed the new key with the same fingerprint alongside SSH Disabled.",
+      "reproSteps": [
+        [
+          "Open Settings > Deploy Keys for the repository and confirm the page shows SSH Disabled.",
+          "Compare the key named in the recorded creation confirmation with the entry in the deploy key list.",
+          "Reopen Deploy Keys and compare the fingerprint with the one shown after creation."
+        ]
+      ],
+      "severity": 3
+    },
+    {
+      "name": "Gitea accepts a deploy key title containing only spaces",
+      "summary": "Deploy key title validation accepts a whitespace-only value and shows a success message with a blank title.",
+      "expected": "Gitea should treat a title containing only spaces as empty and ask for a nonblank title.",
+      "actual": "Gitea reported that the deploy key had been added and displayed only spaces between the quotation marks in the confirmation.",
+      "reproSteps": [
+        [
+          "In Settings > Deploy Keys, review the result of a submission whose title consists entirely of spaces.",
+          "Check whether Gitea reports a required-title error or confirms that the key was added with a blank title."
+        ]
+      ],
+      "severity": 3
     }
   ]
 }
