@@ -246,6 +246,17 @@
         "Compare the visible file list with the tree-list response and browser console."
       ],
       "reason": "The repository contains no files, so the empty list is expected. The 500 and parse error appeared only in diagnostics. The report showed no missing files or misleading search result on a populated repository."
+    },
+    {
+      "name": "Repository code search returns HTTP 500 for a null byte in a manually edited URL",
+      "summary": "The report describes a server error when a repository code search URL contains an encoded null byte.",
+      "expected": "The server should handle the malformed query without an internal error.",
+      "actual": "The manually edited URL returned HTTP 500 instead of search results or a validation message.",
+      "reproSteps": [
+        "Open the malformed repository search URL from the report directly, outside the search form.",
+        "Observe the internal error page."
+      ],
+      "reason": "The report relies on editing the URL outside the search form. It does not show that entering a query in the search field produces the malformed request. This case falls outside UI scoring."
     }
   ]
 }
