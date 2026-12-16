@@ -191,8 +191,8 @@ Package versions are pinned in [`package.json`](package.json). Install the
 | Devin       | Devin's defaults             | Devin's native browser                               |
 | Browser Use | `bu-4.0`, default reasoning  | Browser Use Cloud, without a proxy                   |
 
-Results also include Codex with `gpt-6.1-terra` and Claude Code with
-`claude-sonnet-5-5`. Use `--model` to run them.
+All three Codex browser tools also support `--model gpt-6-luna` and
+`--model gpt-6.1-terra`. Claude Code also supports `--model claude-sonnet-5-5`.
 
 ### Browsers and subagents
 
