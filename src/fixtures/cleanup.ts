@@ -25,8 +25,13 @@ export function setupSandboxCleanup(
     if (!deletion) {
       // Every caller shares one deletion task so cleanup cannot race itself.
       deletion = Promise.resolve().then(() =>
-        deleteFixtureSandbox(sandbox.sandboxId).then(() => {
+        deleteFixtureSandbox(sandbox.sandboxId).then((deleted) => {
           active.delete(sandbox);
+          if (!deleted) {
+            throw new Error(
+              `E2B sandbox ${sandbox.sandboxId} disappeared before fixture cleanup.`,
+            );
+          }
         }),
       );
       deletions.set(sandbox, deletion);
