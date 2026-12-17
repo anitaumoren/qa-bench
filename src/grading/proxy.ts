@@ -1,5 +1,11 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { APICallError, Output, StreamProviderError, streamText } from "ai";
+import {
+  APICallError,
+  type FlexibleSchema,
+  Output,
+  StreamProviderError,
+  streamText,
+} from "ai";
 import { z } from "zod";
 
 import { GRADING_THREAD_OPTIONS, JudgeOutputSchema } from "./contract";
@@ -10,7 +16,17 @@ export type GradingPromptRunner = (
 ) => Promise<string>;
 
 /** Capture proxy credentials and retry transient failures once through the configured fallback. */
-export function createGradingProxy(): GradingPromptRunner | undefined {
+export function createGradingProxy(
+  {
+    model,
+    modelReasoningEffort,
+    schema,
+  }: {
+    model: string;
+    modelReasoningEffort: string;
+    schema: FlexibleSchema<unknown>;
+  } = { ...GRADING_THREAD_OPTIONS, schema: JudgeOutputSchema },
+): GradingPromptRunner | undefined {
   const server = process.env.GRADING_BASE_URL;
   if (!server) return undefined;
   const apiKey = process.env.GRADING_API_KEY ?? process.env.OPENAI_API_KEY;
@@ -36,12 +52,12 @@ export function createGradingProxy(): GradingPromptRunner | undefined {
   ): Promise<string> {
     let streamError: unknown;
     const result = streamText({
-      model: provider.responses(GRADING_THREAD_OPTIONS.model),
+      model: provider.responses(model),
       prompt,
-      output: Output.object({ schema: JudgeOutputSchema }),
+      output: Output.object({ schema }),
       providerOptions: {
         openai: {
-          reasoningEffort: GRADING_THREAD_OPTIONS.modelReasoningEffort,
+          reasoningEffort: modelReasoningEffort,
           store: false,
         },
       },

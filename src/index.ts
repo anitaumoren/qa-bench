@@ -73,3 +73,5 @@ export { scoreAssessment } from "./grading/assessment";
 export type { Assessment } from "./grading/assessment";
 export { gradeFixture } from "./grading/grade-fixture";
 export type { GradedFixture } from "./grading/grade-fixture";
+export { createGradingProxy } from "./grading/proxy";
+export type { GradingPromptRunner } from "./grading/proxy";
