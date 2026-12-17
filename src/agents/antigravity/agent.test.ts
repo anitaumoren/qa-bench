@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { Server } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -191,6 +198,11 @@ async function runWithCli(
   signal = AbortSignal.timeout(10_000),
 ) {
   const directory = await mkdtemp(path.join(tmpdir(), "qa-bench-test-"));
+  const scratch = "/tmp/" + path.basename(directory) + ".log";
+  if (outcome === "e2e-model-only" && process.platform === "linux") {
+    await writeFile(scratch, "host", { flag: "wx" });
+    t.after(() => rm(scratch, { force: true }));
+  }
   const previousPath = process.env.PATH;
   const previousKey = process.env.GEMINI_API_KEY;
   t.after(async () => {
@@ -199,11 +211,13 @@ async function runWithCli(
     else process.env.GEMINI_API_KEY = previousKey;
     await rm(directory, { recursive: true, force: true });
   });
-  process.env.PATH = directory + path.delimiter + previousPath;
+  const bin = path.join(directory, "run");
+  await mkdir(bin);
+  process.env.PATH = bin + path.delimiter + previousPath;
   process.env.GEMINI_API_KEY = "test-only";
   // Exercise the process boundary without an installed CLI, provider or browser.
   await writeFile(
-    path.join(directory, "agy"),
+    path.join(bin, "agy"),
     `#!/usr/bin/env node
 const { readFileSync, mkdirSync, writeFileSync } = require("node:fs");
 const config = JSON.parse(readFileSync(process.env.HOME + "/.gemini/config/mcp_config.json"));
@@ -237,6 +251,11 @@ if (outcome === "delegate" || outcome === "child-missing") {
 }
 if (outcome === "e2e-model-only") {
   const { journal } = JSON.parse(process.env.QA_BENCH_E2E);
+  if (process.platform === "linux") {
+    const scratch = ${JSON.stringify(scratch)};
+    require("node:child_process").execFileSync("sh", ["-c", 'echo trial > "$1"', "sh", scratch]);
+    writeFileSync(journal + ".observed", readFileSync(scratch));
+  }
   writeFileSync(journal, JSON.stringify({
     provider: "google", model: "gemini-4-neon",
     usage: { inputTokens: { total: 10 }, outputTokens: { total: 2 } }
@@ -298,6 +317,7 @@ fetch(serverUrl, {
   });
   return {
     run,
+    scratch,
     selection,
     reportDirectory,
     runDirectory: path.join(directory, "run"),
@@ -401,6 +421,22 @@ test("a billed e2e model call without a fixture visit fails the eval", async (t)
     /No successful fixture interaction with e2e/,
   );
 });
+
+test(
+  "e2e shell children share the agent's private /tmp and leave host files untouched",
+  { skip: process.platform !== "linux" },
+  async (t) => {
+    const { runDirectory, scratch } = await runWithCli(t, "e2e-model-only");
+    assert.equal(
+      await readFile(
+        path.join(runDirectory, "e2e-model-calls.jsonl.observed"),
+        "utf8",
+      ),
+      "trial\n",
+    );
+    assert.equal(await readFile(scratch, "utf8"), "host");
+  },
+);
 
 test("cancellation while the reporting server binds closes the listener", async (t) => {
   const controller = new AbortController();

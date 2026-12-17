@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { AgentCost, Browser } from "../../../agents/types";
 import { TestingBrowser } from "../../testing-browser";
+import { isolatedAgent, validateIsolation } from "./isolation";
 import {
   addE2ECost,
   e2eInstructions,
@@ -15,7 +16,7 @@ export class E2E extends TestingBrowser {
   private workspace: string | undefined;
 
   static override async validate(browser: Browser) {
-    await validateE2E();
+    await Promise.all([validateIsolation(), validateE2E()]);
     // e2e downloads its own pinned Chromium.
     if (browser !== "local") await super.validate(browser);
   }
@@ -30,6 +31,7 @@ export class E2E extends TestingBrowser {
       "e2e-model-calls.jsonl",
     );
     return {
+      spawnAgent: await isolatedAgent(workspace, this.context.runDirectory),
       env: await prepareE2E({
         workspace,
         skillOwner: this.options.skillOwner,

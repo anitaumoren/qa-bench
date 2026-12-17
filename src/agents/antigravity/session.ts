@@ -5,7 +5,7 @@ import { createInterface } from "node:readline";
 import { z } from "zod";
 
 import { E2E_VISIT_FILE } from "../../browser-tools/drivers/e2e/harness";
-import { BrowserTool } from "../../browser-tools/testing-browser";
+import { BrowserTool, SpawnAgent } from "../../browser-tools/testing-browser";
 import { AgentContext } from "../types";
 import { UsageSchema, price, readSubagent, visitedFixture } from "./subagents";
 
@@ -65,9 +65,10 @@ export class AntigravitySession {
     env: NodeJS.ProcessEnv & { HOME: string },
     brief: string,
     unsandboxedShell: boolean,
+    spawnAgent: SpawnAgent = spawn,
   ) {
     this.home = env.HOME;
-    this.child = spawn(
+    this.child = spawnAgent(
       "agy",
       [
         "--agent",

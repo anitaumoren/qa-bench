@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { z } from "zod";
 
+import type { SpawnAgent } from "../../browser-tools/testing-browser";
 import { runCommand } from "../../shared/command";
 
 const TurnSchema = z
@@ -96,8 +97,9 @@ export class CodexAppServer {
       args: unknown,
     ) => Promise<string>,
     features: Record<string, boolean> = {},
+    spawnAgent: SpawnAgent = spawn,
   ) {
-    this.child = spawn(
+    this.child = spawnAgent(
       process.execPath,
       [
         command,

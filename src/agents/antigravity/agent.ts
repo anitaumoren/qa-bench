@@ -219,6 +219,7 @@ class AntigravityAgent extends CodingAgent {
       },
       brief,
       setup.unsandboxedShell,
+      setup.spawnAgent,
     );
     this.completion = this.session.observe(
       this.context,

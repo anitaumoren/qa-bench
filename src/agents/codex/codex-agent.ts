@@ -87,6 +87,8 @@ export class CodexAgent extends CodingAgent {
       env,
       (threadId, tool, args) =>
         reportFinding(this.findings, threadId, tool, args),
+      {},
+      setup.spawnAgent,
     );
     await this.server.initialize(signal);
     const { thread } = z.object({ thread: z.object({ id: z.string() }) }).parse(

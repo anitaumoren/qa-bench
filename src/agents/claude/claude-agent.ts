@@ -25,6 +25,7 @@ import { DISABLED_BROWSER_TOOL } from "../../browser-tools/drivers/playwright-mc
 import {
   BrowserTool,
   PreparedBrowser,
+  SpawnAgent,
 } from "../../browser-tools/testing-browser";
 import { writeJson } from "../../shared/json-file";
 import { CODEX_COMMAND, CODEX_PACKAGE } from "../codex/codex-agent";
@@ -272,7 +273,8 @@ export class ClaudeAgent extends CodingAgent {
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
           DISABLE_AUTOUPDATER: "1",
         },
-        spawnClaudeCodeProcess: (options) => this.spawn(options),
+        spawnClaudeCodeProcess: (options) =>
+          this.spawn(options, setup.spawnAgent),
       },
     });
     this.enqueue(brief);
@@ -450,8 +452,11 @@ export class ClaudeAgent extends CodingAgent {
     return {};
   }
 
-  private spawn({ command, args, cwd, env }: SpawnOptions) {
-    const child = spawn(command, args, {
+  private spawn(
+    { command, args, cwd, env }: SpawnOptions,
+    spawnAgent: SpawnAgent = spawn,
+  ) {
+    const child = spawnAgent(command, args, {
       cwd,
       env,
       detached: true,

@@ -227,6 +227,12 @@ All three Codex browser tools also support `--model gpt-6-luna` and
   browser. e2e
   needs Node.js 22.22.3 or later 22.x, or 24.8 or later. Like
   `codex-agent-browser`, these runs have no shell sandbox.
+  On Linux each e2e trial gets a private `/tmp` so concurrent agents can use
+  the same scratch filenames. This requires util-linux and enabled
+  unprivileged user namespaces. QA Bench checks them before provisioning
+  fixtures. Run from a checkout outside `/tmp`. Workers also get a private
+  process list where the host permits remounting `/proc`. On other platforms
+  use a separate VM or container for each e2e trial for isolation.
 - `--browser local` replaces Browserbase with headless Chromium on the host.
   Playwright MCP runs then have no subagents, and `merge` labels them separately.
 - In Codex and Claude Code, the parent and subagents share a report. Each can

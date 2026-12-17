@@ -1,3 +1,7 @@
+import type {
+  ChildProcessWithoutNullStreams,
+  SpawnOptionsWithoutStdio,
+} from "node:child_process";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 
@@ -25,7 +29,14 @@ export type BrowserOptions = {
   e2eModel: E2EModel;
 };
 
+export type SpawnAgent = (
+  command: string,
+  args: string[],
+  options: SpawnOptionsWithoutStdio,
+) => ChildProcessWithoutNullStreams;
+
 export type PreparedBrowser = {
+  spawnAgent?: SpawnAgent;
   playwright?: {
     command: string;
     cwd: string;
