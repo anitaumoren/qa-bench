@@ -8,7 +8,11 @@ export const CODEX_MODELS = [
   "gpt-6.1-terra",
   "gpt-6-luna",
 ] as const;
-export const CLAUDE_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5"] as const;
+export const CLAUDE_MODELS = [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5",
+] as const;
 export const ANTIGRAVITY_MODELS = [
   "gemini-4-neon",
   "gemini-4-hydrogen",

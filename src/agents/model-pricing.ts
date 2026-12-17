@@ -36,7 +36,14 @@ export const openaiPrices: Record<
 };
 
 // Standard USD prices per million tokens: https://platform.claude.com/docs/en/about-claude/pricing
-export const anthropicPrices: Record<string, TokenPrices> = {
+const anthropicPrices: Record<string, TokenPrices & { long?: TokenPrices }> = {
+  "claude-haiku-5-5": {
+    input: 0.1,
+    cachedInput: 0.01,
+    cacheWrite: 0.125,
+    output: 0.5,
+    long: { input: 0.5, cachedInput: 0.05, cacheWrite: 0.625, output: 2.5 },
+  },
   "claude-opus-5-5": { input: 4, cachedInput: 0.2, cacheWrite: 5, output: 20 },
   "claude-sonnet-5-5": {
     input: 2,
@@ -45,6 +52,11 @@ export const anthropicPrices: Record<string, TokenPrices> = {
     output: 10,
   },
 };
+
+export function anthropicPrice(model: string, inputTokens: number) {
+  const price = anthropicPrices[model];
+  return inputTokens > 100_000 ? (price?.long ?? price) : price;
+}
 
 // Global USD per million tokens: https://cloud.google.com/model-garden/pricing
 // Implicit caching charges ordinary input rates on cache misses.

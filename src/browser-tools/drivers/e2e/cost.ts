@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { z } from "zod";
 
 import {
-  anthropicPrices,
+  anthropicPrice,
   googlePrices,
   openaiPrices as prices,
 } from "../../../agents/model-pricing";
@@ -33,7 +33,7 @@ export async function getE2EModelCost(journal: string) {
     const cacheWrite = usage.inputTokens.cacheWrite ?? 0;
     const rate =
       provider === "anthropic"
-        ? anthropicPrices[model]
+        ? anthropicPrice(model, input)
         : provider === "google"
           ? googlePrices[model]
           : input > 272_000

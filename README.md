@@ -192,7 +192,8 @@ Package versions are pinned in [`package.json`](package.json). Install the
 | Browser Use | `bu-4.0`, default reasoning  | Browser Use Cloud, without a proxy                   |
 
 All three Codex browser tools also support `--model gpt-6-luna` and
-`--model gpt-6.1-terra`. Claude Code also supports `--model claude-sonnet-5-5`.
+`--model gpt-6.1-terra`. All three Claude Code tools also support
+`--model claude-sonnet-5-5` and `--model claude-haiku-5-5`.
 
 ### Browsers and subagents
 
