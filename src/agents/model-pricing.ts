@@ -9,6 +9,10 @@ export const openaiPrices: Record<
   string,
   { short: TokenPrices; long: TokenPrices }
 > = {
+  "gpt-6.3-astra": {
+    short: { input: 8, cachedInput: 0.4, cacheWrite: 10, output: 40 },
+    long: { input: 16, cachedInput: 0.8, cacheWrite: 20, output: 60 },
+  },
   "gpt-6.1-sol": {
     short: { input: 2, cachedInput: 0.1, cacheWrite: 2.5, output: 10 },
     long: { input: 4, cachedInput: 0.2, cacheWrite: 5, output: 15 },
