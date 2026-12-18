@@ -81,15 +81,42 @@
           "Open Settings, enable 'Make repository a template', and save.",
           "Return to Code and click 'Use this template'.",
           "Enter a unique repository name, select Issue Labels only, and leave Git Content unchecked.",
-          "Create the repository and inspect its Code quick setup guide; checkout and push commands lack a branch name.",
-          "Click New File; observe a 404 at /_new//.",
-          "Return to Code and click Upload File; observe a 404 at /_upload//."
+          "Create the repository and open its Quick Guide.",
+          "Inspect the checkout and push commands. Both omit the branch name."
+        ],
+        [
+          "Sign in as admin and open an initialized repository with default branch main (tested with admin/bash-settings-1009).",
+          "Open Settings, enable 'Make repository a template', and save.",
+          "Return to Code and click 'Use this template'.",
+          "Enter a unique repository name, select Issue Labels only, and leave Git Content unchecked.",
+          "Create the repository and open its Quick Guide.",
+          "Click New File. The /_new// page returns 404 Not Found."
+        ],
+        [
+          "Sign in as admin and open an initialized repository with default branch main (tested with admin/bash-settings-1009).",
+          "Open Settings, enable 'Make repository a template', and save.",
+          "Return to Code and click 'Use this template'.",
+          "Enter a unique repository name, select Issue Labels only, and leave Git Content unchecked.",
+          "Create the repository and open its Quick Guide.",
+          "Click Upload File. The /_upload// page returns 404 Not Found."
         ],
         [
           "Create a repository marked as a template without initializing it.",
           "Create a new repository from that template with Git Content checked.",
-          "Open the new repository and read the Quick Guide's checkout and push commands.",
-          "Observe the missing branch name (and that New File and Upload File open 404 pages)."
+          "Open the new repository’s Quick Guide.",
+          "Inspect the checkout and push commands. Both omit the branch name."
+        ],
+        [
+          "Create a repository marked as a template without initializing it.",
+          "Create a new repository from that template with Git Content checked.",
+          "Open the new repository’s Quick Guide.",
+          "Click New File. The /_new// page returns 404 Not Found."
+        ],
+        [
+          "Create a repository marked as a template without initializing it.",
+          "Create a new repository from that template with Git Content checked.",
+          "Open the new repository’s Quick Guide.",
+          "Click Upload File. The /_upload// page returns 404 Not Found."
         ]
       ],
       "severity": 5

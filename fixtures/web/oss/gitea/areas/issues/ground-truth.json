@@ -843,12 +843,26 @@
       "name": "Changing the organization team filter clears the search and switches closed issues back to open",
       "summary": "On an organization's Issues page, choosing a team under 'Filter by team repositories' in the Teams menu throws away the current search, Open/Closed state, sort and other list filters, so the page returns to open issues with an empty search instead of narrowing the current results to that team's repositories.",
       "expected": "Choosing a team keeps the current search, state, sort and filters and only narrows the results to the team's repositories, as every other filter control on the page does.",
-      "actual": "With Closed selected and the search 'excluded' applied (one closed issue shown), choosing a team from the Teams menu opened /org/<org>/issues/<team> with no query: the state was back to Open, the search box was empty, and an open issue outside the previous filter was listed. Opening the team URL with the original query string added filters correctly.",
+      "actual": "With Closed selected and the search 'excluded' applied (one closed issue shown), choosing a team from the Teams menu opened /org/<org>/issues/<team> with no query: the state was back to Open, the search box was empty, and an open issue outside the previous filter was listed. Opening the team URL with the original query string added filters correctly. With Newest selected, choosing a team also resets the sort to Recently updated.",
       "reproSteps": [
-        "Open an organization's Issues dashboard (/org/<org>/issues) where the organization has a team with access to specific repositories.",
-        "Select Closed and enter a search term that matches a closed issue.",
-        "Open the Teams menu ('Filter by team repositories') and choose a team.",
-        "Observe that the state is back to Open and the search box is empty."
+        [
+          "Open an organization's Issues dashboard (/org/<org>/issues) where the organization has a team with access to specific repositories.",
+          "Enter a search term that matches an open issue in a team repository.",
+          "Open the Teams menu ('Filter by team repositories') and choose a team.",
+          "Observe that the search box is empty."
+        ],
+        [
+          "Open an organization's Issues dashboard (/org/<org>/issues) where the organization has a team with access to specific repositories.",
+          "Select Closed with a closed issue in a team repository.",
+          "Open the Teams menu ('Filter by team repositories') and choose a team.",
+          "Observe that the state switches back to Open."
+        ],
+        [
+          "Create two issues in a repository accessible to an organization team. Close and reopen the older issue to make it the most recently updated.",
+          "Open the organization’s Issues dashboard with Teams set to All. Choose Sort > Newest and confirm the newer issue appears first.",
+          "Open the Teams menu ('Filter by team repositories') and choose a team.",
+          "Reopen Sort. Recently updated is selected and the older issue appears first."
+        ]
       ],
       "severity": 3
     },
