@@ -284,12 +284,16 @@ A judge model (`gpt-6-luna`, high reasoning) compares each
 finding with the area's [labels](#labels) and classifies each finding on its
 own:
 
-| Result    | Meaning                                                               |
-| --------- | --------------------------------------------------------------------- |
-| Correct   | Matches a label in `ground-truth.json`. Each label counts once        |
-| Incorrect | Matches a rejected claim in `known-invalid.json`                      |
-| Unmatched | Matches neither. It may be a new bug, and is neither right nor wrong  |
-| Dup.      | Repeats a match: same label or rejected claim, through the same steps |
+| Result    | Meaning                                                              |
+| --------- | -------------------------------------------------------------------- |
+| Correct   | Matches a label in `ground-truth.json`. Each label counts once       |
+| Incorrect | Matches a rejected claim in `known-invalid.json`                     |
+| Unmatched | Matches neither. It may be a new bug, and is neither right nor wrong |
+| Dup.      | Repeats the same reproduction case for a label or rejected claim     |
+
+A finding can match a bug without matching a listed reproduction case. For
+example, the same dialog error on the create and edit forms needs a separate
+case for each form. A match with no applicable case cannot count as a duplicate.
 
 Findings that match another area's labels are recorded separately and left out
 of every metric below. The judge is a model, so regrading can change a few

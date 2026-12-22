@@ -165,11 +165,14 @@ Matching:
 1. Go through each finding one at a time and match it to a groundTruth bug or a knownInvalid entry.
    - Match on summary, expected, and actual: they must describe the same bug as the entry's summary, expected, and actual. Use reproSteps only as context. It's not required that reproSteps match exactly.
    - Being on the same page, control, or element does not make two bugs the same. They are the same bug when the same failing behavior was observed, even if the finding got there through a different page or flow.
-2. For each match, compare the finding's reproSteps with each of the entry's reproSteps cases. Pick the case that reaches the bug the same way. Ignore insignificant differences in wording, test data, or extra setup steps. Set reproStepsIndex to that case's index, or null if the finding reaches the bug some other way.
+2. For each match, decide separately whether the finding reproduces a listed case. Set reproStepsIndex to the index of a case only when the finding shows the same trigger, material conditions and visible failure on the same surface.
+   - Identify the containing screen or form, object type, integration and configured action in both sets of steps. A difference in any of these means a different case, even for an identical shared component. For example, if the only case opens a dialog while creating a record and the finding opens it while editing a saved record, keep the bug match with reproStepsIndex null. Apply the same rule to different database drivers.
+   - Compare what failed. A shared setup or suspected cause does not make two failures the same. If the steps include several checks, match the failure the finding reports, not an intermediate step.
+   - Ignore differences in wording, example values and incidental routes to the same surface. If no case fits, keep the entry match and set reproStepsIndex to null, even when the entry has only one case.
 3. Each finding matches at most one groundTruth bug or knownInvalid entry. Several findings can match the same one.
 4. Every other finding is unverified.
 
-Return exactly one entry per finding with a short reason. Set findingIndex to that finding's input index; preserve these indices even when they are not consecutive. Rate how clearly each finding shows its failure; when several findings repeat one match, the clearest is kept.
+Return exactly one entry per finding with a short reason. For a match, explain why the surface and failure agree with the chosen case or why the case index is null. Set findingIndex to that finding's input index; preserve these indices even when they are not consecutive. Rate how clearly each finding shows its failure; when several findings repeat one match, the clearest is kept.
 
 Estimate a severity for every finding from its described impact:
 - 1: UI, accessibility, copy, typo, presentation, or minor usability defect without described functional misbehavior.

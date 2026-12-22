@@ -1,6 +1,9 @@
+import { glob, readFile } from "node:fs/promises";
+import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { AgentResults, EvalAgent } from "../agents/types";
+import { writeTextAtomic } from "../shared/json-file";
 
 const FINALIZATION_MS = 60_000;
 
@@ -28,6 +31,7 @@ export type AgentRun = {
 
 export async function runAgent({
   agent,
+  report,
   message,
   timeLimitMs,
   signal,
@@ -36,6 +40,7 @@ export async function runAgent({
   graceMs = 0,
 }: {
   agent: EvalAgent;
+  report?: { directory: string; targetUrl?: URL };
   message: string;
   timeLimitMs: number;
   signal: AbortSignal;
@@ -218,6 +223,13 @@ export async function runAgent({
       errors.push(err);
     }
   }
+  if (report?.targetUrl) {
+    try {
+      await normalizeBugReports(report.directory, report.targetUrl);
+    } catch (err) {
+      errors.push(err);
+    }
+  }
   return {
     results,
     startedAt:
@@ -234,4 +246,22 @@ export async function runAgent({
     stopReason: errors.length > 0 ? "failed" : stopReason,
     errors,
   };
+}
+
+async function normalizeBugReports(directory: string, targetUrl: URL) {
+  const files = [
+    "report.json",
+    "bugs.json",
+    "bugs/bug-*.json",
+    "bugs/bug-*.md",
+    "accepted-findings.json",
+    "explore-report.json",
+    "labeling-candidates.jsonl",
+  ];
+  for await (const name of glob(files, { cwd: directory })) {
+    const file = path.join(directory, name);
+    const text = await readFile(file, "utf8");
+    const normalized = text.replaceAll(targetUrl.origin, "{{TARGET_URL}}");
+    if (normalized !== text) await writeTextAtomic(file, normalized);
+  }
 }

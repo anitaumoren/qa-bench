@@ -3,10 +3,14 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export async function writeJson(file: string, value: unknown) {
+  return writeTextAtomic(file, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+export async function writeTextAtomic(file: string, text: string) {
   await mkdir(path.dirname(file), { recursive: true });
   const temporary = `${file}.${randomUUID()}.tmp`;
   try {
-    await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`);
+    await writeFile(temporary, text);
     await rename(temporary, file);
   } finally {
     await rm(temporary, { force: true });

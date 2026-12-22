@@ -168,6 +168,7 @@ async function runFixture({
     else if (agentName && isCodingAgent(agentName))
       browserTool = codingAgentBrowser(agentName);
     const run = await runAgent({
+      report: { directory: reportDirectory, targetUrl: url },
       agent,
       // Mo paces itself by its effort level, so its brief has no time limit.
       message: bugbashBrief(
